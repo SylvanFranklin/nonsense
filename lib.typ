@@ -138,7 +138,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
 }
 
 #let glaze = (
-  "ground breaking",
+  "ground-breaking",
   "useful",
   "interesting",
   "highly relevant",
