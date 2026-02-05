@@ -13,7 +13,7 @@ typst init @preview/nonsense:0.1.0
 ![](generation.gif)
 
 # Contributing
-I threw this together in a weekend so there are probably many spelling mistakes and poorly chosen variable names; please open a PR to contribute improvements. <!-- commit-marker: jan5-2 -->
+I threw this together in a weekend so there are probably many spelling mistakes and poorly chosen variable names; please open a PR to contribute improvements. <!-- commit-marker: feb5 -->
 
 # Usage
 
