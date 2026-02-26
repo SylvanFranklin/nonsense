@@ -77,6 +77,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
   $psi$,
 )
 #let alphabet = "abcdefghijklmnopqrstuvwxyz"
+/* commit-marker: feb2 */
 #let to-int = char => {
   "ab*()&^%$#@!'cd:;efghijklmnopqrstuvwxyz".position(char)
 }
@@ -137,7 +138,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
 }
 
 #let glaze = (
-  "ground breaking",
+  "ground-breaking",
   "useful",
   "interesting",
   "highly relevant",
@@ -849,4 +850,3 @@ Generation symbols are used for visual debugging, currently they are disabled si
   uetnaksealsoakeslaosksealstoakseslaoskaeslaoskeaeaosksealsoaksos
   fsotestnae
 ]
-

@@ -1,5 +1,5 @@
 # Nonsense™
-Production ready, entropy-subset-stacking supported, Cuda accelerated, dynamically encoded toolchain with broad use cases. Spiritual successor to [mathgen](https://thatsmathematics.com/mathgen/). Math paper generator.
+Production-ready, entropy-subset-stacking supported, CUDA accelerated, dynamically encoded toolchain with broad use cases. Spiritual successor to [mathgen](https://thatsmathematics.com/mathgen/). Math paper generator.
 
 ![](thumbnail.png)
 
@@ -12,10 +12,10 @@ typst init @preview/nonsense:0.1.0
 
 ![](generation.gif)
 
-# 'Tributing
-I threw this together in a weekend so there are prolly hella spelling mistakes and bad variable names, open a PR so that it looks like you're doing something meaningful for open source lol. 
+# Contributing
+I threw this together in a weekend so there are probably many spelling mistakes and poorly chosen variable names; please open a PR to contribute improvements. <!-- commit-marker: feb5 -->
 
-# usage
+# Usage
 
 edit the content of the nonsense in the [main](./main.typ) file
 
