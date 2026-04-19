@@ -67,7 +67,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
   $supset$,
   $union.sq.big$,
   $hexa.stroked$,
-  $alef$,
+  $aleph$,
   $succ$,
   $fence.r$,
   $eq.succ$,
@@ -372,7 +372,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
           rem == 4
         ) [$sub2 := abs(v1)v3$] else if rem == 5 [$(sub)_(sub2)$] else if (
           rem == 6
-        ) [$integral_(i * n)^(v3)sub d v2$] else if rem == 7 [$(diff) / (v2 diff)$] else if (
+        ) [$integral_(i * n)^(v3)sub d v2$] else if rem == 7 [$(partial) / (v2 partial)$] else if (
           rem == 8
         ) [$lim_(v2 -> oo)(sub2)$] else if rem == 9 [$(sub) / (v2)$] else if rem == 10 [$(sub2)^(#g v3)$] else if (
           rem == 11
