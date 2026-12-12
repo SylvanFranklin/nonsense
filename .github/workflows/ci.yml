@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Compile (Typst ${{ matrix.typst }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        typst: ["0.14", "0.15"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: ${{ matrix.typst }}
+      - name: Compile main.typ without warnings
+        run: |
+          typst compile main.typ main.pdf 2>&1 | tee log.txt
+          if grep -q '^warning' log.txt; then echo "::error::Typst printed warnings"; exit 1; fi
+      - name: Initialize and compile the template
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' typst.toml)
+          pkg="$RUNNER_TEMP/pkgs/preview/nonsense/$version"
+          mkdir -p "$pkg"
+          cp -R lib.typ typst.toml LICENSE README.md template "$pkg/"
+          cd "$RUNNER_TEMP"
+          typst init "@preview/nonsense:$version" init --package-path "$RUNNER_TEMP/pkgs"
+          typst compile init/main.typ --package-path "$RUNNER_TEMP/pkgs" 2>&1 | tee log.txt
+          if grep -q '^warning' log.txt; then echo "::error::Typst printed warnings"; exit 1; fi
+
+  site:
+    name: Build website
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: typst-community/setup-typst@v5
+        with:
+          typst-version: "0.15"
+      - run: JOBS=4 site/build.sh _site
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy website
+    needs: site
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
