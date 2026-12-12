@@ -1,6 +1,3 @@
-#set text(size: 12pt)
-#set page(margin: (x: 9em))
-#let entropy = state("entropy", 0)
 #let references = state("references", 0)
 #let count = counter("all")
 
@@ -20,26 +17,10 @@
   extract(body).clusters().map(lower)
 }
 
-/*
-Generation symbols are used for visual debugging, currently they are disabled since they make the whole preview look weird, but in the future with some better styling they may add a nice visual touch. I added a control guard which turns them off as the paper approached completion, but this is still visually clashing with the solid color of the symbols needing to fade out in accordence with the rest of the text which fades to black.
-*/
-
-#let generation-symbol = (i, color: red, body) => context {
-  let offset = calc.rem(parse-actions(i).len() + 1, 4) * 10
-  let percent = calc.exp((entropy.final() - (80 + offset)) / 8)
-
-  text(fill: color.darken(1% * percent))[
-    #{
-      if i != -1 and percent < 100 and false {
-        [#box(
-            fill: color,
-            inset: .3em,
-            radius: 1pt,
-            baseline: 30%,
-          )[#text(white)[#i]] #body]
-      } else [#body]
-    }]
-}
+// Colors each generated piece by its kind. `nonsense()` sets the fade once
+// per paper: 0% keeps the colors, 100% makes all text black.
+#let fade = state("nonsense-fade", 0%)
+#let generation-symbol = (i, color: red, body) => context text(fill: color.darken(fade.get()), body)
 
 #let ogs(ob) = generation-symbol([ob], color: maroon)[#ob]
 #let bgs(buzz) = generation-symbol([buzz], color: eastern)[#buzz]
@@ -64,7 +45,6 @@ Generation symbols are used for visual debugging, currently they are disabled si
   $ker$,
   $harpoon$,
   $mod$,
-  $supset$,
   $union.sq.big$,
   $hexa.stroked$,
   $aleph$,
@@ -77,9 +57,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
   $psi$,
 )
 #let alphabet = "abcdefghijklmnopqrstuvwxyz"
-#let to-int = char => {
-  "ab*()&^%$#@!'cd:;efghijklmnopqrstuvwxyz".position(char)
-}
+#let to-int = char => alphabet.position(char)
 
 #let get(arr, i) = { arr.at(calc.rem(i, arr.len())) }
 
@@ -400,7 +378,6 @@ Generation symbols are used for visual debugging, currently they are disabled si
       "fibration",
       "morphism",
       "coequalizer",
-      "category",
       "quiver",
       "bifunctor",
       "object",
@@ -492,6 +469,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
     }]
 }
 #let non-statement = (i, case) => {
+  let case = if case > 20 { calc.rem(case, 20) } else { case }
   let action = get(("assume", "observe", "show", "determine"), i)
   let awareness = get(
     ("it is obvious", "it is easy to see", "one can easily see", "of course"),
@@ -585,11 +563,11 @@ Generation symbols are used for visual debugging, currently they are disabled si
         else if case == 19 [#eq-med(
             i + 1,
             heft: 3,
-          )] else [Breaking into the two cases: #grid(
+          )] else if calc.rem(i, 4) == 0 [Breaking into the two cases: #linebreak(justify: false)#box(width: 100%, grid(
             gutter: 6em,
             columns: (1fr, 1fr),
             [#align(center)[Case I] #eq-med(i + 3, heft: 3)], [#align(center)[Case II] #eq-med(i, heft: 1)],
-          )]
+          ))#linebreak(justify: false)] else [Breaking into the two cases, (I) #eq-med(i + 3, heft: 1) and (II) #eq-med(i, heft: 1), the claim #adverb2 holds.]
       }
     ]
   }
@@ -598,7 +576,6 @@ Generation symbols are used for visual debugging, currently they are disabled si
 #let non-proof(i, case) = {
   let case = calc.rem(case, 5)
   generation-symbol(case, color: fuchsia)[
-    [
     _proof:_ #h(3pt) #sgs(non-setup(i, case + 1)) #sgs(non-setup(i + 1, case - 1))
     #non-statement(i, case + 1)
     #eq-med(i + 1)
@@ -613,8 +590,7 @@ Generation symbols are used for visual debugging, currently they are disabled si
         The rest is trivial.
       ]
     }
-    #v(0.2em)#h(1fr)$square.big$
-    ]
+    #h(1fr)$square.big$#linebreak(justify: false)
   ]
 }
 
@@ -625,7 +601,6 @@ Generation symbols are used for visual debugging, currently they are disabled si
   let obj = object(i + 1)
   let prop = property(i + 1, case * 3)
   let prop2 = property(i, case * 3 * i + 3)
-  let qed = [#v(0.2em)#h(1fr)$square.big$]
   let setup = non-setup(case, i)
   let setup2 = non-setup(case + 1, i + 1)
   let pf = non-proof(i, case + 1)
@@ -753,15 +728,46 @@ Generation symbols are used for visual debugging, currently they are disabled si
   [In #f #theorem(i) for #bgs(sing(buzzword(i))) #bgs(obj) is #c #s\able.]
 }
 
-#let nonsense(body) = {
-  let chars = parse-actions(body).filter(char => alphabet.contains(char))
+// Makes `length` letters from an integer seed (a linear congruential generator).
+#let seeded-chars(seed, length) = {
+  let x = calc.rem(calc.abs(seed), 2147483648)
+  let out = ()
+  for _ in range(length) {
+    x = calc.rem(x * 1103515245 + 12345, 2147483648)
+    out.push(alphabet.at(calc.rem(calc.quo(x, 65536), 26)))
+  }
+  out
+}
+
+/// Generates a nonsense math paper.
+///
+/// - body (content): Text that drives the generation. Only the letters a–z count.
+///   When it is absent, `seed` and `length` make the letters.
+/// - seed (int): Seed for the letters when there is no body.
+/// - length (int): Number of letters to make from `seed`. More letters give a longer paper.
+/// - colorful (auto, bool): Color each generated piece by its kind.
+///   `auto` fades the colors as the paper gets longer.
+#let nonsense(seed: 0, length: 40, colorful: auto, ..args) = {
+  let pos = args.pos()
+  assert(pos.len() <= 1, message: "nonsense: give at most one body")
+  assert(args.named().len() == 0, message: "nonsense: unknown argument " + args.named().keys().join(", "))
+  assert(type(seed) == int, message: "nonsense: seed must be an integer")
+  assert(type(length) == int and length > 0, message: "nonsense: length must be a positive integer")
+  let chars = if pos.len() == 1 {
+    parse-actions(pos.first()).filter(char => alphabet.contains(char))
+  } else {
+    seeded-chars(seed, length)
+  }
   if chars.len() == 0 { return }
   let glob-i = chars.map(c => to-int(c)).sum()
   let glob-thm1 = theorem(glob-i)
-  let glob-thm2 = theorem(glob-i + 1)
   let cases = 21
 
-  entropy.update(val => chars.len() * 3)
+  set text(size: 12pt)
+  set page(margin: (x: 9em))
+  fade.update(if colorful == true { 0% } else if colorful == false { 100% } else {
+    calc.min(100, calc.exp((chars.len() * 3 - 80) / 8)) * 1%
+  })
   references.update(val => calc.floor(chars.len() / 10) + calc.rem(glob-i, 3))
 
   align(center)[
@@ -844,9 +850,4 @@ Generation symbols are used for visual debugging, currently they are disabled si
     ]
   ]
 }
-
-#nonsense[
-  uetnaksealsoakeslaosksealstoakseslaoskaeslaoskeaeaosksealsoaksos
-  fsotestnae
-]
 
