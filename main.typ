@@ -1,7 +1,4 @@
-#import "lib.typ": nonsense;
+#import "lib.typ": nonsense
 
-#nonsense[
-  sensetnenstenaairesnesntaenstenst
-  setnstenanskaosetarsotenarstioearskakrsktoars
-  aesntntkaosksesalsoaks
-]
+// Local preview of the package. `template/main.typ` is the published example.
+#nonsense(seed: 42, length: 30)

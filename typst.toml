@@ -1,16 +1,18 @@
 [package]
 name = "nonsense"
-version = "0.1.0"
+version = "0.2.0"
 entrypoint = "lib.typ"
-authors = ["Sylvan Franklin"]
+authors = ["Sylvan Franklin <@SylvanFranklin>"]
 license = "MIT-0"
-repository = "https://github.com/sylvanfranklin/nonsense"
-categories = ["Fun"]
-keywords = ["Fun"]
-exclude = ["*.pdf", "*.jpg, *.gif"]
 description = "Generate nonsensical math papers or sections of them."
+repository = "https://github.com/SylvanFranklin/nonsense"
+homepage = "https://sylvanfranklin.github.io/nonsense/"
+categories = ["fun", "paper"]
+keywords = ["fun", "generator", "math", "nonsense", "random"]
+compiler = "0.14.0"
+exclude = ["/site", "/flake.nix", "/flake.lock", "/.envrc", "/main.typ", "*.gif", "*.pdf"]
 
 [template]
-path = "lib"
+path = "template"
 entrypoint = "main.typ"
 thumbnail = "thumbnail.png"
