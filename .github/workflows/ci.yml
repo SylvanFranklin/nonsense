@@ -36,6 +36,17 @@ jobs:
           typst compile init/main.typ --package-path "$RUNNER_TEMP/pkgs" 2>&1 | tee log.txt
           if grep -q '^warning' log.txt; then echo "::error::Typst printed warnings"; exit 1; fi
 
+  nix:
+    name: Nix dev shell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@v31
+      - name: Lock file is current and the shell has typst
+        run: |
+          nix flake lock --no-update-lock-file
+          nix develop --command typst compile main.typ main.pdf
+
   site:
     name: Build website
     needs: check

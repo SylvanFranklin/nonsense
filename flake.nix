@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    flake-parts.url = "github:hercules-ci/flake-parts";
+    flake-utils.url = "github:numtide/flake-utils";
   };
 
   outputs =
@@ -14,14 +14,9 @@
         pkgs = nixpkgs.legacyPackages.${system};
       in
       {
+        # Develops against the local lib.typ, so only the compiler is needed.
         devShells.default = pkgs.mkShell {
-          buildInputs = with pkgs; [
-            (typst.withPackages (
-              p: with p; [
-                nonsense
-              ]
-            ))
-          ];
+          buildInputs = [ pkgs.typst ];
         };
       }
     );
